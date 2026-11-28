@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawaa | Pharmacy Medicine Reservation</title>
+<meta name="description" content="Reserve your medicine at the pharmacy for two hours with a WhatsApp message. Built with n8n.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #12263a;
+    --muted: #51657a;
+    --paper: #f5f9f8;
+    --card: #ffffff;
+    --line: #d5e3df;
+    --pine: #0e5a4f;
+    --pine-dark: #093f37;
+    --on-pine: #ffffff;
+    --mint: #dcf0e8;
+    --amber: #b86e00;
+    --amber-bg: #fdecc8;
+    --red: #a32626;
+    --red-bg: #fbe0e0;
+    --focus: #1a6dd6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e6eef5;
+      --muted: #9fb3c4;
+      --paper: #0e1a22;
+      --card: #15252f;
+      --line: #27404d;
+      --pine: #4fc3a8;
+      --pine-dark: #8ddcc6;
+      --on-pine: #07231d;
+      --mint: #17352f;
+      --amber: #f0b44c;
+      --amber-bg: #3a2c0d;
+      --red: #f19a9a;
+      --red-bg: #3d1a1a;
+      --focus: #7db4ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65;
+  }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 48px 0 8px; }
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
+  h1 { font-size: clamp(2.4rem, 7vw, 3.8rem); font-weight: 700; letter-spacing: -0.02em; }
+  h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+  h3 { font-size: 1.1rem; font-weight: 700; }
+  p { margin: 0 0 12px; max-width: 62ch; }
+  .muted { color: var(--muted); }
+
+  /* Hero */
+  .hero { padding: 40px 0 8px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 4px 14px; border-radius: 999px; font-size: .95rem; font-weight: 500;
+    background: var(--line); color: var(--ink);
+  }
+  .badge::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .badge.on { background: var(--mint); color: var(--pine-dark); }
+  .badge.off { background: var(--red-bg); color: var(--red); }
+  .lead { font-size: 1.2rem; margin: 12px 0 24px; }
+
+  .btn {
+    display: inline-block; padding: 12px 22px; border-radius: 10px; font: inherit; font-weight: 700;
+    text-decoration: none; background: var(--pine); color: var(--on-pine); border: 2px solid var(--pine);
+  }
+  .btn.alt { background: transparent; color: var(--pine); }
+  .btn:hover { filter: brightness(1.08); }
+  a.disabled { pointer-events: none; opacity: .45; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* The one memorable element: the reservation ticket */
+  .ticket {
+    margin-top: 32px; background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 18px; overflow: hidden;
+  }
+  .ticket-head {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
+    padding: 14px 20px; background: var(--pine); color: var(--on-pine); font-weight: 700;
+  }
+  .ticket-body { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .path { padding: 18px 20px; border-inline-start: 1.5px dashed var(--line); }
+  .path:first-child { border-inline-start: 0; }
+  .path .tag { display: inline-block; font-size: .85rem; font-weight: 700; padding: 1px 10px; border-radius: 6px; margin-bottom: 6px; }
+  .tag.ok { background: var(--mint); color: var(--pine-dark); }
+  .tag.wait { background: var(--amber-bg); color: var(--amber); }
+  .tag.no { background: var(--red-bg); color: var(--red); }
+  .path p { font-size: .95rem; margin: 0; }
+  @media (max-width: 700px) {
+    .ticket-body { grid-template-columns: 1fr; }
+    .path { border-inline-start: 0; border-top: 1.5px dashed var(--line); }
+    .path:first-child { border-top: 0; }
+  }
+
+  /* Cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 16px; }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .card a.go { margin-top: auto; font-weight: 700; color: var(--pine); }
+
+  /* Try it */
+  .try { background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 16px; }
+  .note { margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: var(--amber-bg); color: var(--ink); border: 1px solid var(--amber); font-size: .95rem; }
+
+  /* How it works */
+  ol.steps { padding: 0; margin: 16px 0 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
+  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+  ol.steps li::before {
+    content: counter(s); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--pine); color: var(--on-pine); font-weight: 700;
+  }
+  ol.steps b { display: block; }
+
+  .files { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  footer { margin-top: 56px; padding: 24px 0 40px; border-top: 1.5px solid var(--line); font-size: .9rem; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="wrap hero">
+  <span class="badge" id="status" role="status">Checking…</span>
+  <h1>Dawaa</h1>
+  <p class="lead">Reserve your medicine at the pharmacy for two hours with a WhatsApp message. Send the medicine's name or a photo of it.</p>
+  <div class="row">
+    <a class="btn" id="waHero" target="_blank" rel="noopener">Reserve on WhatsApp</a>
+    <a class="btn alt" href="#try">Try it</a>
+  </div>
+
+  <div class="ticket" aria-label="Three possible reservation outcomes">
+    <div class="ticket-head"><span>Medicine reservation</span><span>Held for 2 hours</span></div>
+    <div class="ticket-body">
+      <div class="path"><span class="tag ok">Reserved</span><p>The name is clear and the medicine is not controlled: it is reserved right away.</p></div>
+      <div class="path"><span class="tag wait">Waiting for the pharmacist</span><p>The medicine is controlled, or the name looks misspelled: the pharmacist approves or rejects.</p></div>
+      <div class="path"><span class="tag no">Rejected</span><p>If the pharmacist rejects, you get a reply asking you to contact them directly.</p></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="choose">
+    <h2>Choose what you want</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Reserve a medicine</h3>
+        <p class="muted">Start a WhatsApp chat and send the medicine's name or a photo.</p>
+        <a class="go" id="waCard" target="_blank" rel="noopener">Open WhatsApp</a>
+      </div>
+      <div class="card" id="tgCard" hidden>
+        <h3>See the pharmacist's side</h3>
+        <p class="muted">Watch how an approval request reaches the pharmacist on Telegram.</p>
+        <a class="go" id="tgLink" target="_blank" rel="noopener">Open Telegram</a>
+      </div>
+      <div class="card">
+        <h3>How it works</h3>
+        <p class="muted">The steps from your message to a confirmed reservation.</p>
+        <a class="go" href="#how">Read the steps</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="try">
+    <h2>Try it</h2>
+    <p>Every message you send runs the real workflow in n8n. This is not a demo.</p>
+    <div class="try">
+      <div class="row">
+        <a class="btn" id="waTry" target="_blank" rel="noopener">Start the chat on WhatsApp</a>
+      </div>
+      <p class="note" id="waNote" hidden>This is a WhatsApp test number: it only receives messages from numbers added as test numbers.</p>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><div><b>The customer sends a request</b>The medicine's name or a photo, on WhatsApp.</div></li>
+      <li><div><b>The system identifies the medicine</b>It reads the name or the photo and works out which medicine is meant.</div></li>
+      <li><div><b>Clear name, not controlled</b>The medicine is reserved for two hours and the customer gets a confirmation.</div></li>
+      <li><div><b>Controlled medicine or unclear name</b>The pharmacist gets a Telegram message with the expected medicine and approves or rejects.</div></li>
+      <li><div><b>The pharmacist's decision</b>On approval the customer gets a confirmation. On rejection the customer is asked to contact the pharmacist.</div></li>
+      <li><div><b>Error handling</b>A separate workflow, linked to the others, logs any failure.</div></li>
+    </ol>
+    <p class="muted" style="margin-top:16px">Triggers used: WhatsApp Trigger for customer messages, and Telegram Trigger for the pharmacist's replies.</p>
+  </section>
+
+  <section id="download">
+    <h2>Download the workflows</h2>
+    <p>The files are cleaned of personal data. Import them into your own n8n and add your own credentials.</p>
+    <div class="files" id="files"></div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p class="muted">A learning project. The information here does not replace advice from a pharmacist or doctor.</p>
+</footer>
+
+<script>
+  // Fill these in after Step 3 (see the guide). Never put keys or Sheet IDs here.
+  const CONFIG = {
+    n8nBase: "https://YOUR-DOMAIN.ngrok-free.app", // your fixed ngrok address
+    ping: "",                                       // optional: "/webhook/YOUR-PING-ID/ping"; leave "" to skip the Online/Offline badge
+    whatsappNumber: "15551359942",                  // international format, digits only, no + or spaces
+    whatsappText: "Hi, I'd like to reserve a medicine",
+    whatsappIsTestNumber: true,                     // true shows the "test number" note
+    telegramBot: "",                                // bot username without @; leave "" to hide the Telegram card
+    workflows: [                                    // files inside workflows/ in your repository
+      { name: "Main reservation workflow", file: "workflows/dawaa-main.json" },
+      { name: "Error handling workflow", file: "workflows/dawaa-error-handler.json" }
+    ]
+  };
+
+  const $ = s => document.querySelector(s);
+  const HEADERS = { "ngrok-skip-browser-warning": "1" };
+
+  // WhatsApp and Telegram links
+  const waUrl = "https://wa.me/" + CONFIG.whatsappNumber + "?text=" + encodeURIComponent(CONFIG.whatsappText);
+  ["#waHero", "#waCard", "#waTry"].forEach(id => { $(id).href = waUrl; });
+  if (CONFIG.whatsappIsTestNumber) $("#waNote").hidden = false;
+  if (CONFIG.telegramBot) {
+    $("#tgLink").href = "https://t.me/" + CONFIG.telegramBot;
+    $("#tgCard").hidden = false;
+  }
+
+  // Workflow download links (textContent only, never innerHTML)
+  CONFIG.workflows.forEach(w => {
+    const a = document.createElement("a");
+    a.className = "btn alt";
+    a.href = w.file;
+    a.download = "";
+    a.textContent = w.name;
+    $("#files").append(a);
+  });
+
+  // Status badge. Any JSON answer from the ping webhook means n8n and ngrok are both running.
+  // When either is off, ngrok's error page has no CORS headers, so fetch fails.
+  function setStatus(online) {
+    const s = $("#status");
+    s.textContent = online ? "Online" : "Offline, please try again later";
+    s.className = "badge " + (online ? "on" : "off");
+    document.querySelectorAll("#waHero, #waCard, #waTry, #tgLink").forEach(a => a.classList.toggle("disabled", !online));
+  }
+
+  async function checkStatus() {
+    if (!CONFIG.ping) { $("#status").hidden = true; return; }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const r = await fetch(CONFIG.n8nBase + CONFIG.ping, { headers: HEADERS, signal: ctrl.signal });
+      setStatus(r.ok);
+    } catch (err) {
+      setStatus(false);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  checkStatus();
+  setInterval(checkStatus, 60000);
+</script>
+</body>
+</html>
